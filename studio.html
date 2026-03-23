@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Studio — Bonaparte Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.bio-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:70px;align-items:start;}
+@media(max-width:768px){.bio-grid{grid-template-columns:1fr;gap:40px;}}
+.bio-card{border:1px solid rgba(212,175,55,.22);padding:36px 28px;background:rgba(212,175,55,.03);text-align:center;position:relative;}
+.bio-card::before{content:'';position:absolute;top:-1px;left:-1px;width:12px;height:12px;border:2px solid var(--gold);border-right:none;border-bottom:none;}
+.bio-card::after{content:'';position:absolute;bottom:-1px;right:-1px;width:12px;height:12px;border:2px solid var(--gold);border-left:none;border-top:none;}
+.bio-avatar{width:80px;height:80px;border-radius:50%;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.06);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:32px;
+  filter:drop-shadow(0 0 16px rgba(212,175,55,.5));}
+.bio-name{font-family:'Cinzel Decorative',serif;font-size:16px;letter-spacing:3px;color:var(--gold);margin-bottom:4px;}
+.bio-role{font-size:9px;letter-spacing:4px;color:rgba(212,175,55,.35);text-transform:uppercase;margin-bottom:20px;}
+.bio-divider{width:40px;height:1px;background:var(--gold);margin:0 auto 20px;opacity:.4;}
+.bio-detail{display:flex;justify-content:space-between;font-size:9px;letter-spacing:2px;
+  color:rgba(212,175,55,.28);text-transform:uppercase;margin-bottom:8px;}
+.bio-detail span:last-child{color:rgba(212,175,55,.5);}
+.bio-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:18px;}
+.bio-tag{font-size:8px;letter-spacing:2px;color:rgba(212,175,55,.35);border:1px solid rgba(212,175,55,.18);padding:4px 10px;text-transform:uppercase;}
+.bio-text p{font-family:'EB Garamond',serif;font-size:clamp(15px,1.6vw,17px);color:rgba(212,175,55,.58);line-height:2;margin-bottom:18px;}
+.bio-text strong{color:var(--gold);}
+
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:50px;}
+.skill-item{border:1px solid rgba(212,175,55,.14);padding:18px 16px;background:rgba(212,175,55,.02);}
+.skill-name{font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:10px;text-transform:uppercase;}
+.skill-bar-bg{height:2px;background:rgba(212,175,55,.1);border-radius:2px;overflow:hidden;}
+.skill-bar{height:100%;background:linear-gradient(90deg,var(--gold3),var(--gold));border-radius:2px;width:0;transition:width 1.5s ease;}
+.skill-pct{font-size:9px;letter-spacing:2px;color:rgba(212,175,55,.3);margin-top:5px;}
+
+.timeline-v{position:relative;padding-left:30px;}
+.timeline-v::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(212,175,55,.3) 10%,rgba(212,175,55,.3) 90%,transparent);}
+.tl-item{position:relative;margin-bottom:44px;opacity:0;transform:translateX(-16px);transition:opacity .7s,transform .7s;}
+.tl-item.visible{opacity:1;transform:translateX(0);}
+.tl-dot{position:absolute;left:-34px;top:5px;width:8px;height:8px;background:var(--gold);
+  transform:rotate(45deg);box-shadow:0 0 12px rgba(212,175,55,.8);}
+.tl-date{font-size:8px;letter-spacing:4px;color:rgba(212,175,55,.28);text-transform:uppercase;margin-bottom:5px;}
+.tl-title{font-size:14px;font-weight:700;color:var(--gold);letter-spacing:2px;margin-bottom:5px;}
+.tl-desc{font-family:'EB Garamond',serif;font-style:italic;font-size:14px;color:rgba(212,175,55,.45);line-height:1.8;}
+
+.stats-full{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;margin-top:50px;}
+.stat-box{border:1px solid rgba(212,175,55,.18);padding:22px 20px;text-align:center;transition:all .3s;cursor:none;}
+.stat-box:hover{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.04);}
+.stat-num{font-family:'Cinzel Decorative',serif;font-size:clamp(24px,3vw,38px);color:var(--gold);font-weight:700;text-shadow:0 0 18px rgba(212,175,55,.4);}
+.stat-lbl{font-size:8px;letter-spacing:4px;color:rgba(212,175,55,.28);text-transform:uppercase;margin-top:4px;}
+</style>
+</head>
+<body>
+
+<div id="cur"></div><div id="cur-dot"></div>
+<canvas id="space-canvas"></canvas>
+<div id="grain"></div><div id="scanline"></div><div class="vignette"></div>
+<div id="flash"></div><div id="flashgold"></div>
+<div class="hud-fixed tl">Bonaparte Studio<br><em id="hclock">--:--:--</em></div>
+<div class="hud-fixed tr">Le Studio<br><em>v1.0.0</em></div>
+<div class="hud-fixed bl">Charleville-Mézières · FR<br><em id="hdate">--</em></div>
+<div class="hud-fixed br">FPS <em id="hfps">--</em> · <em id="hparts">0</em> pts</div>
+<div class="hcorner tl"></div><div class="hcorner tr"></div><div class="hcorner bl"></div><div class="hcorner br"></div>
+<div class="bottom-rule"></div><div id="toast"></div>
+
+<nav id="navbar">
+  <a class="nav-logo" href="index.html" onclick="BS&&BS.nav()">B · S</a>
+  <ul class="nav-links">
+    <li><a href="index.html" onclick="BS&&BS.nav()">Accueil</a></li>
+    <li><a href="projects.html" onclick="BS&&BS.nav()">Projets</a></li>
+    <li><a href="studio.html" class="active" onclick="BS&&BS.nav()">Studio</a></li>
+    <li><a href="blog.html" onclick="BS&&BS.nav()">Blog</a></li>
+    <li><a href="contact.html" onclick="BS&&BS.nav()">Contact</a></li>
+  </ul>
+  <a href="contact.html" class="nav-cta"><span></span>Collaborer</a>
+</nav>
+
+<div id="site">
+<div class="page-hero">
+  <div class="page-hero-label">Bonaparte Studio — À propos</div>
+  <div class="page-hero-title" id="pht">Le Studio</div>
+  <div class="page-hero-sub" id="phs">Fondé avec une vision. Construit avec passion.</div>
+</div>
+<div class="section-divider"></div>
+
+<!-- BIO -->
+<section class="section visible" style="min-height:auto;padding:90px 6vw;">
+  <div class="section-label">— 01 / Fondateur</div>
+  <div class="section-title">Aaron Thoué</div>
+  <div class="section-line"></div>
+  <div class="bio-grid">
+    <div class="bio-card">
+      <div class="bio-avatar">🦅</div>
+      <div class="bio-name">Aaron Thoué</div>
+      <div class="bio-role">Fondateur & Directeur</div>
+      <div class="bio-divider"></div>
+      <div class="bio-detail"><span>Localisation</span><span>Charleville-Mézières, FR</span></div>
+      <div class="bio-detail"><span>Classe</span><span>3ème — Collège Notre-Dame</span></div>
+      <div class="bio-detail"><span>Studio</span><span>Bonaparte Studio</span></div>
+      <div class="bio-detail"><span>Objectif</span><span>Pilote — Marine Nationale</span></div>
+      <div class="bio-tags">
+        <span class="bio-tag">Développeur</span>
+        <span class="bio-tag">Game Dev</span>
+        <span class="bio-tag">Lua</span>
+        <span class="bio-tag">Python</span>
+        <span class="bio-tag">Napoléon</span>
+        <span class="bio-tag">France</span>
+      </div>
+    </div>
+    <div class="bio-text">
+      <p><strong>Bonaparte Studio</strong> est né de la passion d'Aaron pour le développement de jeux et la création numérique. Basé à Charleville-Mézières dans les Ardennes, le studio a été fondé avec une vision claire : créer des expériences interactives d'un niveau exceptionnel.</p>
+      <p>Passionné d'<strong>histoire napoléonienne</strong> et de <strong>culture française</strong>, Aaron insuffle cette identité forte dans chaque aspect du studio — du nom à l'esthétique visuelle, en passant par la devise.</p>
+      <p>Parallèlement à ses études au collège Notre-Dame, Aaron développe plusieurs projets simultanément : jeux Roblox en Lua, bots Discord en Python, et outils numériques en JavaScript. Son ambition à long terme est d'intégrer la <strong>Marine Nationale comme pilote d'hélicoptère</strong>.</p>
+      <p><em>"Je ne joue pas. Je construis le jeu."</em> — Cette devise résume tout : chaque projet est abordé avec la discipline et l'ambition d'un bâtisseur, pas d'un consommateur.</p>
+      <div style="margin-top:24px;">
+        <a href="contact.html" class="btn" onclick="BS.nav()">Prendre contact</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPÉTENCES -->
+  <div style="margin-top:60px;">
+    <div class="section-label">Compétences techniques</div>
+    <div class="skills-grid" id="skillsGrid">
+      <div class="skill-item"><div class="skill-name">Lua / Roblox</div><div class="skill-bar-bg"><div class="skill-bar" data-width="85"></div></div><div class="skill-pct">85%</div></div>
+      <div class="skill-item"><div class="skill-name">Python</div><div class="skill-bar-bg"><div class="skill-bar" data-width="70"></div></div><div class="skill-pct">70%</div></div>
+      <div class="skill-item"><div class="skill-name">JavaScript</div><div class="skill-bar-bg"><div class="skill-bar" data-width="75"></div></div><div class="skill-pct">75%</div></div>
+      <div class="skill-item"><div class="skill-name">HTML / CSS</div><div class="skill-bar-bg"><div class="skill-bar" data-width="80"></div></div><div class="skill-pct">80%</div></div>
+      <div class="skill-item"><div class="skill-name">Game Design</div><div class="skill-bar-bg"><div class="skill-bar" data-width="78"></div></div><div class="skill-pct">78%</div></div>
+      <div class="skill-item"><div class="skill-name">Direction Artist.</div><div class="skill-bar-bg"><div class="skill-bar" data-width="88"></div></div><div class="skill-pct">88%</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- TIMELINE -->
+<section class="section" id="timeline-section" style="min-height:auto;padding:90px 6vw;">
+  <div class="section-label">— 02 / Chronologie</div>
+  <div class="section-title">Histoire du Studio</div>
+  <div class="section-line"></div>
+  <div class="timeline-v">
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2024 — Fondation</div><div class="tl-title">Naissance de Bonaparte Studio</div><div class="tl-desc">Aaron Thoué crée Bonaparte Studio à Charleville-Mézières. Vision claire : construire des expériences numériques d'un niveau exceptionnel, seul contre tous.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2024 — Premier projet Roblox</div><div class="tl-title">The Night in the Laboratory</div><div class="tl-desc">Premier jeu Roblox du studio : bunker arctique SCP avec système d'armes ACS, couloirs oppressants et atmosphère de survie. Architecture Lua complète from scratch.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2024 — Bot Discord</div><div class="tl-title">Bonaparte Bot — Groq AI</div><div class="tl-desc">Développement du bot Discord IA en Python + discord.py. Intégration Groq AI pour génération de contenu et modération intelligente.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2025 — Nouveau projet</div><div class="tl-title">The Old Road</div><div class="tl-desc">Second jeu horreur Roblox. Écran de chargement cinématique, menu principal interactif, éclairage dynamique avancé.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2025 — Identité officielle</div><div class="tl-title">Bonaparte Studio Web v1.0</div><div class="tl-desc">Lancement du site officiel avec esthétique napoléonienne définitive, audio engine WebAudio, expérience cinématique complète.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2026 — Horizon</div><div class="tl-title">La Suite de l'Empire</div><div class="tl-desc">Releases publiques prévues, nouvelles IP, expansion continue. L'empire Bonaparte Studio ne fait que commencer.</div></div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- STATS -->
+<section class="section" style="min-height:auto;padding:90px 6vw;">
+  <div class="section-label">— 03 / Chiffres</div>
+  <div class="section-title">En Chiffres</div>
+  <div class="section-line"></div>
+  <div class="stats-full">
+    <div class="stat-box counter-trigger"><div class="stat-num" data-target="4" data-suffix="">0</div><div class="stat-lbl">Projets actifs</div></div>
+    <div class="stat-box counter-trigger"><div class="stat-num" data-target="2" data-suffix="">0</div><div class="stat-lbl">Jeux Roblox</div></div>
+    <div class="stat-box counter-trigger"><div class="stat-num" data-target="1" data-suffix="">0</div><div class="stat-lbl">Bot Discord IA</div></div>
+    <div class="stat-box counter-trigger"><div class="stat-num" data-target="2025" data-suffix="">0</div><div class="stat-lbl">Fondé en</div></div>
+    <div class="stat-box counter-trigger"><div class="stat-num" data-target="100" data-suffix="%">0</div><div class="stat-lbl">Passion</div></div>
+    <div class="stat-box counter-trigger"><div class="stat-num" data-target="1" data-suffix="">0</div><div class="stat-lbl">Fondateur</div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Bonaparte Studio</div>
+  <ul class="footer-links">
+    <li><a href="index.html" onclick="BS.nav()">Accueil</a></li>
+    <li><a href="projects.html" onclick="BS.nav()">Projets</a></li>
+    <li><a href="studio.html" onclick="BS.nav()">Studio</a></li>
+    <li><a href="blog.html" onclick="BS.nav()">Blog</a></li>
+    <li><a href="contact.html" onclick="BS.nav()">Contact</a></li>
+  </ul>
+  <div class="footer-motto">"Je ne joue pas. Je construis le jeu."</div>
+  <div class="footer-copy">© 2025 Bonaparte Studio · Tous droits réservés</div>
+</footer>
+</div>
+<button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'});BS.nav();">▲</button>
+
+<script src="js/main.js"></script>
+<script>
+document.getElementById('navbar').classList.add('show');
+setTimeout(()=>{document.getElementById('pht').classList.add('show');document.getElementById('phs').classList.add('show');},300);
+initScrollObserver();
+initCounters();
+
+// Animer les barres de compétences
+const skillObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.skill-bar').forEach((b,i)=>{
+        setTimeout(()=>{b.style.width=b.dataset.width+'%';BS.beep(300+i*80);},i*150);
+      });
+      skillObs.unobserve(e.target);
+    }
+  });
+},{threshold:.3});
+const sg=document.getElementById('skillsGrid');
+if(sg) skillObs.observe(sg);
+</script>
+</body>
+</html>

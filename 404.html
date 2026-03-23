@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 — Bonaparte Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.err-center{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;text-align:center;padding:40px;position:relative;z-index:10;}
+.err-code{font-family:'Cinzel Decorative',serif;font-size:clamp(80px,15vw,160px);font-weight:700;
+  color:rgba(212,175,55,.12);line-height:1;margin-bottom:-20px;letter-spacing:10px;}
+.err-title{font-family:'Cinzel Decorative',serif;font-size:clamp(18px,3vw,32px);
+  color:var(--gold);letter-spacing:8px;text-shadow:0 0 30px rgba(212,175,55,.5);margin-bottom:16px;}
+.err-sub{font-family:'EB Garamond',serif;font-style:italic;font-size:clamp(14px,1.6vw,17px);
+  color:rgba(212,175,55,.4);letter-spacing:2px;margin-bottom:48px;max-width:480px;line-height:1.9;}
+.err-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;}
+</style>
+</head>
+<body>
+<div id="cur"></div><div id="cur-dot"></div>
+<canvas id="space-canvas"></canvas>
+<div id="grain"></div><div id="scanline"></div><div class="vignette"></div>
+<div id="flash"></div><div id="flashgold"></div>
+<div class="hcorner tl"></div><div class="hcorner tr"></div><div class="hcorner bl"></div><div class="hcorner br"></div>
+<div class="bottom-rule"></div>
+
+<nav id="navbar">
+  <a class="nav-logo" href="index.html">B · S</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="projects.html">Projets</a></li>
+    <li><a href="studio.html">Studio</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="err-center">
+  <div class="err-code">404</div>
+  <div class="err-title">Page Introuvable</div>
+  <div class="err-sub">Cette page n'existe pas ou a été déplacée. Même Napoléon connaissait quelques batailles perdues.</div>
+  <div class="err-btns">
+    <a href="index.html" class="btn-solid"><span></span>Retour à l'accueil</a>
+    <a href="projects.html" class="btn">Voir les projets</a>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+document.getElementById('navbar').classList.add('show');
+setTimeout(()=>BS.error(),400);
+</script>
+</body>
+</html>

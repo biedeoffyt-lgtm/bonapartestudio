@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Bonaparte Studio — Studio de développement indépendant. Jeux Roblox, outils numériques, expériences immersives.">
+<title>Bonaparte Studio — Accueil</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+/* ── HERO ── */
+#hero{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;}
+.hero-content{display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateY(30px);transition:opacity 1.2s,transform 1.2s;}
+.hero-content.show{opacity:1;transform:translateY(0);}
+.hero-eagle{margin-bottom:18px;}
+.hero-eagle svg{width:130px;height:130px;}
+.hero-orn{margin:0 0 14px;}
+.hero-orn .orn-l,.hero-orn .orn-r{width:120px;}
+.hero-title{font-family:'Cinzel Decorative',serif;font-size:clamp(28px,5.5vw,72px);font-weight:700;
+  color:var(--gold);letter-spacing:12px;text-align:center;
+  animation:glow 3s ease-in-out infinite alternate;margin-bottom:10px;}
+.hero-motto{font-family:'EB Garamond',serif;font-style:italic;font-size:clamp(14px,1.8vw,20px);
+  color:rgba(212,175,55,.42);letter-spacing:4px;margin-bottom:54px;text-align:center;}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;}
+.hero-scroll{position:absolute;bottom:34px;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:.32;animation:scrollpulse 2s ease-in-out infinite;}
+@keyframes scrollpulse{0%,100%{opacity:.32;transform:translateY(0)}50%{opacity:.65;transform:translateY(5px)}}
+.hero-scroll span{font-size:8px;letter-spacing:4px;color:var(--gold);}
+.scroll-arrow{width:1px;height:28px;background:linear-gradient(180deg,var(--gold),transparent);}
+
+/* ── PROJETS HOME ── */
+#projects-home{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;}
+.proj-card{border:1px solid rgba(212,175,55,.18);padding:30px 26px;
+  background:rgba(212,175,55,.025);position:relative;overflow:hidden;
+  transition:border-color .4s,background .4s,transform .4s;cursor:none;}
+.proj-card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(212,175,55,.04),transparent);transition:left .6s;}
+.proj-card:hover::before{left:100%;}
+.proj-card:hover{border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.055);transform:translateY(-4px);}
+.pcorner{position:absolute;top:-1px;left:-1px;width:10px;height:10px;
+  border:1px solid var(--gold);border-right:none;border-bottom:none;opacity:0;transition:opacity .4s;}
+.proj-card:hover .pcorner{opacity:1;}
+.proj-tag{font-size:8px;letter-spacing:3px;color:rgba(212,175,55,.32);text-transform:uppercase;margin-bottom:12px;}
+.proj-tag span{border:1px solid rgba(212,175,55,.2);padding:3px 8px;}
+.proj-name{font-size:clamp(16px,2vw,20px);font-weight:700;color:var(--gold);letter-spacing:3px;margin-bottom:9px;text-shadow:0 0 18px rgba(212,175,55,.3);}
+.proj-desc{font-family:'EB Garamond',serif;font-style:italic;font-size:15px;color:rgba(212,175,55,.48);line-height:1.8;margin-bottom:20px;}
+.proj-tech{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:20px;}
+.proj-tech span{font-size:8px;letter-spacing:2px;color:rgba(212,175,55,.32);border:1px solid rgba(212,175,55,.15);padding:3px 7px;text-transform:uppercase;}
+.proj-status{display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:2px;color:rgba(212,175,55,.28);}
+.sdot{width:5px;height:5px;border-radius:50%;}
+.sdot.active{background:var(--gold);box-shadow:0 0 6px rgba(212,175,55,.8);animation:activedot 1.5s ease-in-out infinite;}
+.sdot.wip{background:#c07a00;box-shadow:0 0 6px rgba(192,122,0,.7);}
+.sdot.done{background:#2a7a00;box-shadow:0 0 6px rgba(42,122,0,.7);}
+.proj-num{position:absolute;bottom:18px;right:22px;font-size:36px;font-weight:700;color:rgba(212,175,55,.04);line-height:1;}
+.proj-link{display:inline-block;margin-top:16px;font-size:9px;letter-spacing:4px;color:rgba(212,175,55,.4);
+  text-transform:uppercase;border-bottom:1px solid rgba(212,175,55,.2);padding-bottom:3px;cursor:none;transition:color .3s,border-color .3s;}
+.proj-link:hover{color:var(--gold);border-color:var(--gold);}
+
+/* ── STUDIO APERÇU ── */
+#studio-home{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg3) 100%);}
+.studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;}
+@media(max-width:768px){.studio-grid{grid-template-columns:1fr;gap:42px;}}
+.studio-p{font-family:'EB Garamond',serif;font-size:clamp(15px,1.6vw,18px);
+  color:rgba(212,175,55,.58);line-height:2;margin-bottom:20px;}
+.studio-p strong{color:var(--gold);}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.stat-box{border:1px solid rgba(212,175,55,.18);padding:22px 20px;text-align:center;
+  transition:border-color .3s,background .3s;cursor:none;}
+.stat-box:hover{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.04);}
+.stat-num{font-family:'Cinzel Decorative',serif;font-size:clamp(26px,3vw,40px);
+  color:var(--gold);font-weight:700;text-shadow:0 0 20px rgba(212,175,55,.4);}
+.stat-lbl{font-size:8px;letter-spacing:4px;color:rgba(212,175,55,.28);text-transform:uppercase;margin-top:4px;}
+
+/* ── VALEURS ── */
+#values{background:linear-gradient(180deg,var(--bg3) 0%,var(--bg2) 100%);}
+.values-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;}
+.val-card{border:1px solid rgba(212,175,55,.14);padding:30px 24px;background:rgba(212,175,55,.02);
+  transition:border-color .4s,background .4s;cursor:none;}
+.val-card:hover{border-color:rgba(212,175,55,.4);background:rgba(212,175,55,.05);}
+.val-icon{font-size:28px;filter:drop-shadow(0 0 10px rgba(212,175,55,.7));margin-bottom:14px;}
+.val-title{font-size:12px;font-weight:700;letter-spacing:4px;color:var(--gold);margin-bottom:8px;}
+.val-text{font-family:'EB Garamond',serif;font-style:italic;font-size:14px;color:rgba(212,175,55,.45);line-height:1.8;}
+
+/* ── CTA ── */
+#cta-section{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);}
+.cta-inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:30px;}
+.cta-title{font-family:'Cinzel Decorative',serif;font-size:clamp(22px,3.5vw,42px);
+  color:var(--gold);letter-spacing:8px;text-shadow:0 0 40px rgba(212,175,55,.5);}
+.cta-sub{font-family:'EB Garamond',serif;font-style:italic;font-size:clamp(14px,1.6vw,18px);
+  color:rgba(212,175,55,.45);letter-spacing:3px;max-width:560px;}
+.cta-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;}
+</style>
+</head>
+<body class="loading">
+
+<!-- CURSEUR -->
+<div id="cur"></div><div id="cur-dot"></div>
+
+<!-- FOND -->
+<canvas id="space-canvas"></canvas>
+<div id="grain"></div>
+<div id="scanline"></div>
+<div class="vignette"></div>
+<div id="flash"></div>
+<div id="flashgold"></div>
+
+<!-- HUD -->
+<div class="hud-fixed tl">Bonaparte Studio<br><em id="hclock">--:--:--</em></div>
+<div class="hud-fixed tr">v1.0.0<br><em>Actif</em></div>
+<div class="hud-fixed bl">Charleville-Mézières · FR<br><em id="hdate">--</em></div>
+<div class="hud-fixed br">FPS <em id="hfps">--</em> · <em id="hparts">0</em> pts</div>
+<div class="hcorner tl"></div><div class="hcorner tr"></div>
+<div class="hcorner bl"></div><div class="hcorner br"></div>
+<div class="bottom-rule"></div>
+<div id="toast"></div>
+
+<!-- ════ AVERTISSEMENT ════ -->
+<div id="warn">
+  <div class="wsb top"></div>
+  <div class="wc">
+    <span class="ctla"></span><span class="ctra"></span>
+    <span class="cbla"></span><span class="cbra"></span>
+  </div>
+  <div class="warn-stamp">Bonaparte Studio — Accès Sécurisé</div>
+  <div class="warn-ico">⚠</div>
+  <div class="warn-h1">Avertissement Officiel</div>
+  <div class="warn-h2">Lecture obligatoire avant entrée</div>
+  <div class="warn-box">
+    <div class="warn-p">
+      Ce site est la <strong>propriété exclusive de Bonaparte Studio</strong>.<br>
+      Toute reproduction sans autorisation est <strong>strictement interdite</strong>.<br><br>
+      Ce programme contient des <strong>effets visuels intenses</strong> et des <strong>effets sonores</strong>.<br>
+      Déconseillé aux personnes sensibles aux stimulations lumineuses.<br><br>
+      En entrant, vous acceptez les <strong>Conditions d'Utilisation Bonaparte Studio v1.0</strong>.
+    </div>
+  </div>
+  <button class="btn-solid" id="warnBtn"><span></span>▶ &nbsp; Entrer</button>
+  <div class="warn-foot">© 2025 Bonaparte Studio · Charleville-Mézières · France</div>
+  <div class="wsb bot"></div>
+</div>
+
+<!-- ════ LOADING ════ -->
+<div id="loader">
+  <div class="ld-c tl"></div><div class="ld-c tr"></div>
+  <div class="ld-c bl"></div><div class="ld-c br"></div>
+  <div class="ld-hud tl">Bonaparte Studio<br><em id="lclock">--:--:--</em></div>
+  <div class="ld-hud tr">Noyau Actif<br><em>v1.0.0</em></div>
+  <div class="ld-hud bl">Charleville-Mézières · France</div>
+  <div class="ld-hud br">Statut : <em id="ldst2">En ligne</em></div>
+  <div class="ld-center">
+    <div class="ld-eagle eagle-anim" id="ldEagle" style="width:95px;height:95px;"></div>
+    <div class="ld-orn ornament" style="margin-bottom:14px;">
+      <div class="orn-l" style="width:80px;"></div><div class="orn-d"></div><div class="orn-r" style="width:80px;"></div>
+    </div>
+    <div class="ld-title">Bonaparte Studio</div>
+    <div class="ld-motto">Je ne joue pas. Je construis le jeu.</div>
+    <div class="ld-sys">
+      <div class="ld-row"><div class="ld-dot" id="sd1"></div><span>Moteur graphique</span></div>
+      <div class="ld-row"><div class="ld-dot" id="sd2"></div><span>Réseau</span></div>
+      <div class="ld-row"><div class="ld-dot" id="sd3"></div><span>Audio</span></div>
+      <div class="ld-row"><div class="ld-dot" id="sd4"></div><span>Ressources</span></div>
+      <div class="ld-row"><div class="ld-dot" id="sd5"></div><span>Sécurité</span></div>
+      <div class="ld-row"><div class="ld-dot" id="sd6"></div><span>Base de données</span></div>
+    </div>
+    <div class="ld-bar-wrap">
+      <div class="ld-bar-top"><span>Initialisation</span><span id="ldpct">0%</span></div>
+      <div class="ld-track"><div class="ld-fill" id="ldfill"></div></div>
+      <div class="ld-status" id="ldstatus">Démarrage des systèmes...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ CINÉMA ════ -->
+<div id="cinema">
+  <div class="cb top" id="cb-top"></div>
+  <div class="cb bot" id="cb-bot"></div>
+</div>
+<div id="cinema-text">Une production Bonaparte Studio</div>
+
+<!-- ════ NAVBAR ════ -->
+<nav id="navbar">
+  <a class="nav-logo" href="index.html" onclick="BS&&BS.nav()">B · S</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active" onclick="BS&&BS.nav()">Accueil</a></li>
+    <li><a href="projects.html" onclick="BS&&BS.nav()">Projets</a></li>
+    <li><a href="studio.html" onclick="BS&&BS.nav()">Studio</a></li>
+    <li><a href="blog.html" onclick="BS&&BS.nav()">Blog</a></li>
+    <li><a href="contact.html" onclick="BS&&BS.nav()">Contact</a></li>
+  </ul>
+  <a href="projects.html" class="nav-cta"><span></span>Voir nos jeux</a>
+</nav>
+
+<!-- ════ SITE ════ -->
+<div id="site">
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content" id="heroContent">
+    <div class="hero-eagle eagle-anim" id="heroEagle" style="width:130px;height:130px;"></div>
+    <div class="hero-orn ornament" style="margin:0 0 14px;">
+      <div class="orn-l" style="width:120px;"></div><div class="orn-d"></div><div class="orn-r" style="width:120px;"></div>
+    </div>
+    <div class="hero-title">Bonaparte Studio</div>
+    <div class="hero-motto">Je ne joue pas. Je construis le jeu.</div>
+    <div class="hero-btns">
+      <a href="projects.html" class="btn" onclick="BS.nav()">Voir les projets</a>
+      <a href="studio.html" class="btn" onclick="BS.nav()">Le studio</a>
+      <a href="contact.html" class="btn-solid"><span></span>Nous contacter</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Défiler</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PROJETS APERÇU -->
+<section class="section" id="projects-home" style="min-height:auto;padding:100px 6vw;">
+  <div class="section-label">— 01 / Créations récentes</div>
+  <div class="section-title">Projets</div>
+  <div class="section-line"></div>
+  <div class="proj-grid">
+
+    <div class="proj-card" onclick="location.href='projects.html#old-road';BS.nav();">
+      <div class="pcorner"></div>
+      <div class="proj-tag"><span>Horreur · Roblox</span></div>
+      <div class="proj-name">The Old Road</div>
+      <div class="proj-desc">Un jeu d'horreur atmosphérique sur Roblox. Route abandonnée, nuit profonde, tension maximale.</div>
+      <div class="proj-tech"><span>Lua</span><span>Roblox Studio</span><span>TweenService</span></div>
+      <div class="proj-status"><div class="sdot active"></div>En développement actif</div>
+      <div class="proj-link">Voir le projet →</div>
+      <div class="proj-num">01</div>
+    </div>
+
+    <div class="proj-card" onclick="location.href='projects.html#laboratory';BS.nav();">
+      <div class="pcorner"></div>
+      <div class="proj-tag"><span>Horreur · SCP · Roblox</span></div>
+      <div class="proj-name">The Night in the Laboratory</div>
+      <div class="proj-desc">Bunker arctique SCP. Couloirs glaciaux, créatures inconnues. L'obscurité a des règles.</div>
+      <div class="proj-tech"><span>Lua</span><span>ACS Framework</span><span>R6 Rig</span></div>
+      <div class="proj-status"><div class="sdot active"></div>En développement actif</div>
+      <div class="proj-link">Voir le projet →</div>
+      <div class="proj-num">02</div>
+    </div>
+
+    <div class="proj-card" onclick="location.href='projects.html#bot';BS.nav();">
+      <div class="pcorner"></div>
+      <div class="proj-tag"><span>Bot · Discord · IA</span></div>
+      <div class="proj-name">Bonaparte Bot</div>
+      <div class="proj-desc">Bot Discord intelligent propulsé par Groq AI. Automatisation et modération avancée.</div>
+      <div class="proj-tech"><span>Python</span><span>discord.py</span><span>Groq AI</span></div>
+      <div class="proj-status"><div class="sdot wip"></div>En cours</div>
+      <div class="proj-link">Voir le projet →</div>
+      <div class="proj-num">03</div>
+    </div>
+
+    <div class="proj-card" onclick="location.href='projects.html';BS.nav();">
+      <div class="pcorner"></div>
+      <div class="proj-tag"><span>Site Web · Studio</span></div>
+      <div class="proj-name">Bonaparte Studio Web</div>
+      <div class="proj-desc">Le site officiel du studio. Esthétique napoléonienne, cinématique, expérience immersive.</div>
+      <div class="proj-tech"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>WebAudio</span></div>
+      <div class="proj-status"><div class="sdot done"></div>En ligne</div>
+      <div class="proj-link">Voir le projet →</div>
+      <div class="proj-num">04</div>
+    </div>
+
+  </div>
+  <div style="text-align:center;margin-top:44px;">
+    <a href="projects.html" class="btn-solid" onclick="BS.nav()"><span></span>Voir tous les projets →</a>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- STUDIO APERÇU -->
+<section class="section" id="studio-home" style="min-height:auto;padding:100px 6vw;">
+  <div class="section-label">— 02 / À propos</div>
+  <div class="section-title">Le Studio</div>
+  <div class="section-line"></div>
+  <div class="studio-grid">
+    <div>
+      <p class="studio-p"><strong>Bonaparte Studio</strong> est un studio de développement indépendant fondé par <strong>Aaron Thoué</strong> à Charleville-Mézières, Ardennes, France.</p>
+      <p class="studio-p">Spécialisé dans les <strong>jeux Roblox</strong>, outils numériques et expériences interactives à haute valeur artistique. Chaque projet est une œuvre.</p>
+      <div style="margin-top:28px;">
+        <a href="studio.html" class="btn" onclick="BS.nav()">En savoir plus</a>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box counter-trigger">
+        <div class="stat-num" data-target="4" data-suffix="">0</div>
+        <div class="stat-lbl">Projets actifs</div>
+      </div>
+      <div class="stat-box counter-trigger">
+        <div class="stat-num" data-target="2025" data-suffix="">0</div>
+        <div class="stat-lbl">Fondé en</div>
+      </div>
+      <div class="stat-box counter-trigger">
+        <div class="stat-num" data-target="100" data-suffix="%">0</div>
+        <div class="stat-lbl">Passion</div>
+      </div>
+      <div class="stat-box counter-trigger">
+        <div class="stat-num" data-target="1" data-suffix="">0</div>
+        <div class="stat-lbl">Fondateur</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- VALEURS -->
+<section class="section" id="values" style="min-height:auto;padding:100px 6vw;">
+  <div class="section-label">— 03 / Philosophie</div>
+  <div class="section-title">Nos Valeurs</div>
+  <div class="section-line"></div>
+  <div class="values-grid">
+    <div class="val-card">
+      <div class="val-icon">⚔</div>
+      <div class="val-title">Ambition</div>
+      <div class="val-text">Viser le niveau supérieur à chaque projet. La médiocrité n'est pas une option chez Bonaparte Studio.</div>
+    </div>
+    <div class="val-card">
+      <div class="val-icon">🏛</div>
+      <div class="val-title">Craft</div>
+      <div class="val-text">Chaque ligne de code, chaque pixel est travaillé avec précision. L'artisanat numérique avant tout.</div>
+    </div>
+    <div class="val-card">
+      <div class="val-icon">🦅</div>
+      <div class="val-title">Indépendance</div>
+      <div class="val-text">Studio 100% indépendant. Liberté créative totale. Aucun compromis sur la vision artistique.</div>
+    </div>
+    <div class="val-card">
+      <div class="val-icon">🔥</div>
+      <div class="val-title">Innovation</div>
+      <div class="val-text">Toujours explorer de nouvelles approches, technologies et formats. L'empire numérique en marche.</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- CTA FINAL -->
+<section class="section" id="cta-section" style="min-height:auto;padding:100px 6vw;">
+  <div class="cta-inner">
+    <div class="ornament" style="justify-content:center;">
+      <div class="orn-l" style="width:80px;"></div><div class="orn-d"></div><div class="orn-r" style="width:80px;"></div>
+    </div>
+    <div class="cta-title">Rejoignez l'Empire</div>
+    <div class="cta-sub">Vous avez un projet, une idée, une collaboration en tête ? Bonaparte Studio est à votre écoute.</div>
+    <div class="cta-btns">
+      <a href="contact.html" class="btn-solid" onclick="BS.nav()"><span></span>Nous contacter</a>
+      <a href="projects.html" class="btn" onclick="BS.nav()">Voir nos créations</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Bonaparte Studio</div>
+  <ul class="footer-links">
+    <li><a href="index.html" onclick="BS.nav()">Accueil</a></li>
+    <li><a href="projects.html" onclick="BS.nav()">Projets</a></li>
+    <li><a href="studio.html" onclick="BS.nav()">Studio</a></li>
+    <li><a href="blog.html" onclick="BS.nav()">Blog</a></li>
+    <li><a href="contact.html" onclick="BS.nav()">Contact</a></li>
+  </ul>
+  <div class="footer-motto">"Je ne joue pas. Je construis le jeu."</div>
+  <div class="footer-copy">© 2025 Bonaparte Studio · Charleville-Mézières · France · Tous droits réservés</div>
+</footer>
+</div>
+
+<button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'});BS.nav();">▲</button>
+
+<script src="js/main.js"></script>
+<script>
+// Injecter l'aigle SVG
+['ldEagle','heroEagle'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=window.EAGLE_SVG;});
+
+// ── AVERTISSEMENT ──
+setTimeout(()=>{try{BS.warn();}catch(e){}},500);
+
+document.getElementById('warnBtn').addEventListener('click',()=>{
+  BS.enter(); flashW();
+  setTimeout(()=>{
+    document.getElementById('warn').style.display='none';
+    document.getElementById('loader').style.display='flex';
+    runLoader();
+  },220);
+});
+
+// ── LOADING ──
+const ldmsgs=['Démarrage des systèmes...','Déploiement des actifs graphiques...','Chargement des ressources Lua...','Calibration du moteur audio...','Connexion aux serveurs Bonaparte...','Vérification des protocoles...','Compilation des shaders...','Synchronisation des données...','Finalisation de l\'empire...','Tout est prêt. En avant !'];
+
+function runLoader(){
+  const fill=document.getElementById('ldfill'),pct=document.getElementById('ldpct'),st=document.getElementById('ldstatus');
+  ['sd1','sd2','sd3','sd4','sd5','sd6'].forEach((id,i)=>setTimeout(()=>{document.getElementById(id).classList.add('ok');BS.sysOk();},700+i*550));
+  let bc=0;const bi=setInterval(()=>{BS.drum();if(++bc>=22)clearInterval(bi);},300);
+  let st2=null;const dur=5500;
+  function ease(t){return t<.5?2*t*t:-1+(4-2*t)*t;}
+  function ltick(ts){
+    if(!st2)st2=ts;
+    const raw=Math.min((ts-st2)/dur,1),prog=ease(raw)*100;
+    fill.style.width=prog+'%'; pct.textContent=Math.floor(prog)+'%';
+    const idx=Math.min(Math.floor((prog/100)*(ldmsgs.length-1)),ldmsgs.length-1);
+    if(st.textContent!==ldmsgs[idx]){st.style.opacity='0';setTimeout(()=>{st.textContent=ldmsgs[idx];st.style.opacity='1';},200);BS.beep(280+idx*55);}
+    if(raw<1)requestAnimationFrame(ltick); else finishLoad();
+  }
+  setTimeout(()=>requestAnimationFrame(ltick),500);
+}
+
+function finishLoad(){
+  BS.success(); document.getElementById('ldst2').textContent='Prêt'; flashG();
+  setTimeout(startCinema,900);
+}
+
+// ── CINÉMA ──
+function startCinema(){
+  document.getElementById('loader').style.display='none';
+  BS.intro();
+  const ct=document.getElementById('cinema-text');
+  ct.classList.add('show');
+  setTimeout(()=>{ct.style.opacity='0';},2800);
+  setTimeout(()=>{document.getElementById('cb-top').classList.add('open');document.getElementById('cb-bot').classList.add('open');},3200);
+  setTimeout(()=>{flashW();setTimeout(()=>{document.getElementById('cinema').style.display='none';showSite();},200);},4400);
+}
+
+function showSite(){
+  document.body.classList.remove('loading');
+  document.getElementById('navbar').classList.add('show');
+  setTimeout(()=>document.getElementById('heroContent').classList.add('show'),300);
+  initScrollObserver();
+  initCounters();
+}
+</script>
+</body>
+</html>

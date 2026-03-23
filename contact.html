@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — Bonaparte Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.contact-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:70px;align-items:start;}
+@media(max-width:768px){.contact-grid{grid-template-columns:1fr;gap:50px;}}
+
+.contact-info-title{font-size:11px;letter-spacing:5px;color:rgba(212,175,55,.35);text-transform:uppercase;margin-bottom:24px;}
+.contact-intro{font-family:'EB Garamond',serif;font-style:italic;font-size:clamp(15px,1.6vw,17px);
+  color:rgba(212,175,55,.55);line-height:2;margin-bottom:36px;}
+
+.contact-link-item{display:flex;align-items:center;gap:16px;padding:16px 18px;
+  border:1px solid rgba(212,175,55,.15);margin-bottom:12px;cursor:none;
+  position:relative;overflow:hidden;text-decoration:none;transition:border-color .3s;}
+.contact-link-item::before{content:'';position:absolute;inset:0;background:rgba(212,175,55,.04);
+  transform:translateX(-101%);transition:transform .35s ease;}
+.contact-link-item:hover::before{transform:translateX(0);}
+.contact-link-item:hover{border-color:rgba(212,175,55,.4);}
+.cli-icon{font-size:20px;filter:drop-shadow(0 0 8px rgba(212,175,55,.6));flex-shrink:0;}
+.cli-info{flex:1;}
+.cli-label{font-size:8px;letter-spacing:3px;color:rgba(212,175,55,.28);text-transform:uppercase;margin-bottom:3px;}
+.cli-val{font-size:11px;letter-spacing:2px;color:rgba(212,175,55,.55);}
+.cli-arrow{font-size:10px;color:rgba(212,175,55,.22);transition:transform .3s,color .3s;}
+.contact-link-item:hover .cli-arrow{transform:translateX(5px);color:var(--gold);}
+
+.availability{border:1px solid rgba(212,175,55,.18);padding:20px 18px;margin-top:20px;background:rgba(212,175,55,.02);}
+.av-title{font-size:9px;letter-spacing:4px;color:rgba(212,175,55,.3);text-transform:uppercase;margin-bottom:12px;}
+.av-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:9px;letter-spacing:2px;color:rgba(212,175,55,.35);text-transform:uppercase;}
+.av-dot{width:5px;height:5px;border-radius:50%;}
+.av-dot.green{background:#2a7a00;box-shadow:0 0 6px rgba(42,122,0,.8);animation:activedot 1.5s infinite;}
+.av-dot.orange{background:#c07a00;}
+.av-dot.red{background:#7a0000;}
+
+/* FORMULAIRE */
+.cf-title{font-size:11px;letter-spacing:5px;color:rgba(212,175,55,.35);text-transform:uppercase;margin-bottom:24px;}
+.cf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:500px){.cf-grid{grid-template-columns:1fr;}}
+.cf-group{display:flex;flex-direction:column;}
+.cf-group.full{grid-column:1/-1;}
+.cf-label{font-size:8px;letter-spacing:4px;color:rgba(212,175,55,.3);text-transform:uppercase;margin-bottom:7px;}
+.cf-input,.cf-textarea,.cf-select{
+  width:100%;background:rgba(212,175,55,.03);border:1px solid rgba(212,175,55,.18);
+  color:rgba(212,175,55,.7);font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;
+  padding:13px 15px;cursor:none;resize:none;
+  transition:border-color .3s,background .3s;appearance:none;
+}
+.cf-input::placeholder,.cf-textarea::placeholder{color:rgba(212,175,55,.18);}
+.cf-input:focus,.cf-textarea:focus,.cf-select:focus{
+  outline:none;border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.05);}
+.cf-textarea{height:120px;}
+.cf-select option{background:#0a0800;color:rgba(212,175,55,.7);}
+.cf-checkbox-group{display:flex;align-items:flex-start;gap:12px;margin-top:4px;}
+.cf-checkbox{width:14px;height:14px;border:1px solid rgba(212,175,55,.3);background:transparent;
+  cursor:none;flex-shrink:0;margin-top:2px;appearance:none;position:relative;}
+.cf-checkbox:checked{background:var(--gold);}
+.cf-checkbox:checked::after{content:'✓';position:absolute;top:-2px;left:1px;font-size:10px;color:#050400;}
+.cf-check-label{font-family:'EB Garamond',serif;font-size:13px;color:rgba(212,175,55,.4);line-height:1.6;cursor:none;}
+.cf-actions{display:flex;align-items:center;gap:20px;margin-top:6px;}
+.cf-hint{font-size:9px;letter-spacing:2px;color:rgba(212,175,55,.2);}
+
+/* SUCCESS STATE */
+#form-success{display:none;text-align:center;padding:40px 20px;}
+#form-success .success-icon{font-size:40px;filter:drop-shadow(0 0 16px rgba(212,175,55,.8));margin-bottom:16px;}
+#form-success .success-title{font-size:14px;letter-spacing:4px;color:var(--gold);margin-bottom:10px;}
+#form-success .success-text{font-family:'EB Garamond',serif;font-style:italic;font-size:15px;color:rgba(212,175,55,.5);line-height:1.8;}
+
+/* FAQ */
+.faq-list{display:flex;flex-direction:column;gap:0;}
+.faq-item{border-bottom:1px solid rgba(212,175,55,.1);}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:18px 0;
+  font-size:11px;letter-spacing:3px;color:rgba(212,175,55,.55);cursor:none;
+  text-transform:uppercase;transition:color .3s;}
+.faq-q:hover{color:var(--gold);}
+.faq-q-arrow{font-size:12px;color:rgba(212,175,55,.25);transition:transform .3s,color .3s;}
+.faq-item.open .faq-q{color:var(--gold);}
+.faq-item.open .faq-q-arrow{transform:rotate(45deg);color:var(--gold);}
+.faq-a{font-family:'EB Garamond',serif;font-style:italic;font-size:15px;color:rgba(212,175,55,.45);
+  line-height:1.9;max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s;}
+.faq-item.open .faq-a{max-height:200px;padding-bottom:16px;}
+</style>
+</head>
+<body>
+<div id="cur"></div><div id="cur-dot"></div>
+<canvas id="space-canvas"></canvas>
+<div id="grain"></div><div id="scanline"></div><div class="vignette"></div>
+<div id="flash"></div><div id="flashgold"></div>
+<div class="hud-fixed tl">Bonaparte Studio<br><em id="hclock">--:--:--</em></div>
+<div class="hud-fixed tr">Contact<br><em>v1.0.0</em></div>
+<div class="hud-fixed bl">Charleville-Mézières · FR<br><em id="hdate">--</em></div>
+<div class="hud-fixed br">FPS <em id="hfps">--</em> · <em id="hparts">0</em> pts</div>
+<div class="hcorner tl"></div><div class="hcorner tr"></div><div class="hcorner bl"></div><div class="hcorner br"></div>
+<div class="bottom-rule"></div><div id="toast"></div>
+
+<nav id="navbar">
+  <a class="nav-logo" href="index.html" onclick="BS&&BS.nav()">B · S</a>
+  <ul class="nav-links">
+    <li><a href="index.html" onclick="BS&&BS.nav()">Accueil</a></li>
+    <li><a href="projects.html" onclick="BS&&BS.nav()">Projets</a></li>
+    <li><a href="studio.html" onclick="BS&&BS.nav()">Studio</a></li>
+    <li><a href="blog.html" onclick="BS&&BS.nav()">Blog</a></li>
+    <li><a href="contact.html" class="active" onclick="BS&&BS.nav()">Contact</a></li>
+  </ul>
+  <a href="#contact-form" class="nav-cta"><span></span>Envoyer un message</a>
+</nav>
+
+<div id="site">
+<div class="page-hero">
+  <div class="page-hero-label">Bonaparte Studio — Contact</div>
+  <div class="page-hero-title" id="pht">Nous Contacter</div>
+  <div class="page-hero-sub" id="phs">Chaque message est lu personnellement par Aaron.</div>
+</div>
+<div class="section-divider"></div>
+
+<section class="section visible" style="min-height:auto;padding:80px 6vw;" id="contact-form">
+  <div class="section-label">— 01 / Prise de contact</div>
+  <div class="section-title">Écrivez-nous</div>
+  <div class="section-line"></div>
+  <div class="contact-grid">
+
+    <!-- INFO GAUCHE -->
+    <div>
+      <div class="contact-info-title">Canaux de contact</div>
+      <p class="contact-intro">Bonaparte Studio est ouvert aux collaborations, partenariats, retours et demandes professionnelles.</p>
+
+      <a class="contact-link-item" href="#">
+        <span class="cli-icon">📍</span>
+        <div class="cli-info"><div class="cli-label">Localisation</div><div class="cli-val">Charleville-Mézières, Ardennes, France</div></div>
+        <span class="cli-arrow">→</span>
+      </a>
+      <a class="contact-link-item" href="https://instagram.com" target="_blank">
+        <span class="cli-icon">📸</span>
+        <div class="cli-info"><div class="cli-label">Instagram</div><div class="cli-val">@bonapartestudio</div></div>
+        <span class="cli-arrow">→</span>
+      </a>
+      <a class="contact-link-item" href="https://discord.com" target="_blank">
+        <span class="cli-icon">💬</span>
+        <div class="cli-info"><div class="cli-label">Discord</div><div class="cli-val">Bonaparte Studio Server</div></div>
+        <span class="cli-arrow">→</span>
+      </a>
+      <a class="contact-link-item" href="https://roblox.com" target="_blank">
+        <span class="cli-icon">🎮</span>
+        <div class="cli-info"><div class="cli-label">Roblox</div><div class="cli-val">Bonaparte Studio Group</div></div>
+        <span class="cli-arrow">→</span>
+      </a>
+      <a class="contact-link-item" href="https://github.com" target="_blank">
+        <span class="cli-icon">💻</span>
+        <div class="cli-info"><div class="cli-label">GitHub</div><div class="cli-val">Bonaparte Studio</div></div>
+        <span class="cli-arrow">→</span>
+      </a>
+
+      <div class="availability">
+        <div class="av-title">Disponibilité actuelle</div>
+        <div class="av-row"><div class="av-dot green"></div>Ouvert aux collaborations</div>
+        <div class="av-row"><div class="av-dot green"></div>Projets Roblox — Disponible</div>
+        <div class="av-row"><div class="av-dot orange"></div>Missions longues — Selon planning</div>
+        <div class="av-row"><div class="av-dot green"></div>Conseils & retours — Disponible</div>
+      </div>
+    </div>
+
+    <!-- FORMULAIRE DROITE -->
+    <div>
+      <div class="cf-title">Formulaire de contact</div>
+      <form id="contactForm" onsubmit="submitForm(event)">
+        <div class="cf-grid">
+          <div class="cf-group">
+            <label class="cf-label">Prénom *</label>
+            <input class="cf-input" type="text" id="fname" placeholder="Jean" required>
+          </div>
+          <div class="cf-group">
+            <label class="cf-label">Nom *</label>
+            <input class="cf-input" type="text" id="lname" placeholder="Dupont" required>
+          </div>
+          <div class="cf-group full">
+            <label class="cf-label">Email *</label>
+            <input class="cf-input" type="email" id="email" placeholder="jean.dupont@email.com" required>
+          </div>
+          <div class="cf-group full">
+            <label class="cf-label">Sujet *</label>
+            <select class="cf-select" id="subject" required>
+              <option value="">Sélectionner un sujet</option>
+              <option value="collab">Collaboration / Partenariat</option>
+              <option value="roblox">Projet Roblox</option>
+              <option value="feedback">Retour sur un jeu</option>
+              <option value="press">Presse / Média</option>
+              <option value="autre">Autre</option>
+            </select>
+          </div>
+          <div class="cf-group full">
+            <label class="cf-label">Message *</label>
+            <textarea class="cf-textarea" id="message" placeholder="Décrivez votre projet, votre demande ou votre idée..." required></textarea>
+          </div>
+          <div class="cf-group full">
+            <div class="cf-checkbox-group">
+              <input class="cf-checkbox" type="checkbox" id="consent" required>
+              <label class="cf-check-label" for="consent">J'accepte que Bonaparte Studio conserve mes informations pour traiter ma demande.</label>
+            </div>
+          </div>
+        </div>
+        <div class="cf-actions" style="margin-top:20px;">
+          <button class="btn-solid" type="submit"><span></span>Envoyer le message →</button>
+          <span class="cf-hint">Réponse sous 48h</span>
+        </div>
+      </form>
+      <div id="form-success">
+        <div class="success-icon">🦅</div>
+        <div class="success-title">Message Transmis</div>
+        <div class="success-text">Votre message a été reçu par Bonaparte Studio.<br>Aaron vous répondra dans les plus brefs délais.<br><em>"L'empire n'oublie jamais un allié."</em></div>
+        <div style="margin-top:28px;"><a href="index.html" class="btn" onclick="BS.nav()">Retour à l'accueil</a></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- FAQ -->
+<section class="section" style="min-height:auto;padding:80px 6vw;">
+  <div class="section-label">— 02 / Questions fréquentes</div>
+  <div class="section-title">FAQ</div>
+  <div class="section-line"></div>
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)"><span>Bonaparte Studio est-il disponible pour des commandes ?</span><span class="faq-q-arrow">+</span></div>
+      <div class="faq-a">Oui, Bonaparte Studio est ouvert aux projets Roblox, bots Discord, et sites web. Contactez-nous avec les détails de votre projet pour discuter de la faisabilité.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)"><span>Quand sortiront The Old Road et TNITL ?</span><span class="faq-q-arrow">+</span></div>
+      <div class="faq-a">Les deux jeux sont en développement actif. Aucune date officielle annoncée. Suivez nos réseaux pour les mises à jour.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)"><span>Bonaparte Bot est-il disponible pour mon serveur Discord ?</span><span class="faq-q-arrow">+</span></div>
+      <div class="faq-a">Bonaparte Bot est actuellement en développement et usage privé. Une version publique est envisagée. Contactez-nous pour accès anticipé.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)"><span>Comment rejoindre Bonaparte Studio ?</span><span class="faq-q-arrow">+</span></div>
+      <div class="faq-a">Bonaparte Studio est actuellement un studio solo. Si vous souhaitez collaborer ponctuellement sur un projet, envoyez-nous un message via le formulaire ci-dessus.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)"><span>Quel est le délai de réponse moyen ?</span><span class="faq-q-arrow">+</span></div>
+      <div class="faq-a">En général sous 24 à 48 heures. Aaron lit personnellement chaque message. Les demandes urgentes peuvent mentionner "URGENT" en objet.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Bonaparte Studio</div>
+  <ul class="footer-links">
+    <li><a href="index.html" onclick="BS.nav()">Accueil</a></li>
+    <li><a href="projects.html" onclick="BS.nav()">Projets</a></li>
+    <li><a href="studio.html" onclick="BS.nav()">Studio</a></li>
+    <li><a href="blog.html" onclick="BS.nav()">Blog</a></li>
+    <li><a href="contact.html" onclick="BS.nav()">Contact</a></li>
+  </ul>
+  <div class="footer-motto">"Je ne joue pas. Je construis le jeu."</div>
+  <div class="footer-copy">© 2025 Bonaparte Studio · Tous droits réservés</div>
+</footer>
+</div>
+<button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'});BS.nav();">▲</button>
+
+<script src="js/main.js"></script>
+<script>
+document.getElementById('navbar').classList.add('show');
+setTimeout(()=>{document.getElementById('pht').classList.add('show');document.getElementById('phs').classList.add('show');},300);
+initScrollObserver();
+
+function submitForm(e){
+  e.preventDefault();
+  BS.submit(); flashG();
+  setTimeout(()=>{
+    document.getElementById('contactForm').style.display='none';
+    document.getElementById('form-success').style.display='block';
+    showToast('Message envoyé avec succès !');
+  },400);
+}
+
+function toggleFaq(el){
+  BS.swipe();
+  const item = el.parentElement;
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!wasOpen) item.classList.add('open');
+}
+
+// Focus sons sur les inputs
+document.querySelectorAll('.cf-input,.cf-textarea,.cf-select').forEach(el=>{
+  el.addEventListener('focus',()=>BS.beep(600));
+});
+</script>
+</body>
+</html>

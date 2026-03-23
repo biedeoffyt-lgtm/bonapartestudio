@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog — Bonaparte Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:26px;}
+.blog-card{border:1px solid rgba(212,175,55,.18);padding:32px 28px;background:rgba(212,175,55,.025);
+  position:relative;overflow:hidden;cursor:none;transition:border-color .4s,background .4s,transform .4s;}
+.blog-card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(212,175,55,.04),transparent);transition:left .6s;}
+.blog-card:hover::before{left:100%;}
+.blog-card:hover{border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.055);transform:translateY(-4px);}
+.bcorner{position:absolute;top:-1px;left:-1px;width:10px;height:10px;
+  border:1px solid var(--gold);border-right:none;border-bottom:none;opacity:0;transition:opacity .4s;}
+.blog-card:hover .bcorner{opacity:1;}
+.blog-meta{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.blog-date{font-size:8px;letter-spacing:3px;color:rgba(212,175,55,.3);text-transform:uppercase;}
+.blog-cat{font-size:8px;letter-spacing:2px;color:rgba(212,175,55,.35);border:1px solid rgba(212,175,55,.18);padding:2px 8px;text-transform:uppercase;}
+.blog-title{font-size:clamp(15px,1.8vw,19px);font-weight:700;color:var(--gold);letter-spacing:2px;margin-bottom:10px;line-height:1.4;}
+.blog-excerpt{font-family:'EB Garamond',serif;font-style:italic;font-size:15px;color:rgba(212,175,55,.48);line-height:1.8;margin-bottom:18px;}
+.blog-read{font-size:9px;letter-spacing:3px;color:rgba(212,175,55,.35);text-transform:uppercase;
+  border-bottom:1px solid rgba(212,175,55,.18);padding-bottom:3px;display:inline-block;cursor:none;transition:color .3s,border-color .3s;}
+.blog-card:hover .blog-read{color:var(--gold);border-color:var(--gold);}
+.blog-num{position:absolute;bottom:16px;right:20px;font-size:34px;font-weight:700;color:rgba(212,175,55,.04);line-height:1;}
+
+/* MODAL ARTICLE */
+#article-overlay{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.88);display:none;align-items:flex-start;justify-content:center;padding:60px 24px 40px;overflow-y:auto;}
+#article-overlay.open{display:flex;}
+#article-box{background:#0a0800;border:1px solid rgba(212,175,55,.28);max-width:720px;width:100%;padding:48px 44px;position:relative;}
+#article-box::before{content:'';position:absolute;top:-1px;left:-1px;width:14px;height:14px;border:2px solid var(--gold);border-right:none;border-bottom:none;}
+#article-box::after{content:'';position:absolute;bottom:-1px;right:-1px;width:14px;height:14px;border:2px solid var(--gold);border-left:none;border-top:none;}
+.art-close{position:absolute;top:16px;right:20px;background:transparent;border:none;
+  color:rgba(212,175,55,.4);font-size:18px;cursor:none;transition:color .3s;}
+.art-close:hover{color:var(--gold);}
+.art-meta{font-size:8px;letter-spacing:4px;color:rgba(212,175,55,.3);text-transform:uppercase;margin-bottom:14px;}
+.art-title{font-family:'Cinzel Decorative',serif;font-size:clamp(18px,3vw,28px);color:var(--gold);
+  letter-spacing:3px;margin-bottom:20px;text-shadow:0 0 18px rgba(212,175,55,.35);line-height:1.3;}
+.art-divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.2),transparent);margin:20px 0;}
+.art-body{font-family:'EB Garamond',serif;font-size:16px;color:rgba(212,175,55,.6);line-height:2.1;}
+.art-body p{margin-bottom:18px;}
+.art-body strong{color:var(--gold);}
+.art-body h3{font-size:13px;letter-spacing:4px;color:var(--gold);margin:24px 0 12px;text-transform:uppercase;}
+.art-body code{font-family:monospace;font-size:13px;background:rgba(212,175,55,.06);
+  color:rgba(212,175,55,.7);padding:2px 6px;border:1px solid rgba(212,175,55,.15);}
+</style>
+</head>
+<body>
+<div id="cur"></div><div id="cur-dot"></div>
+<canvas id="space-canvas"></canvas>
+<div id="grain"></div><div id="scanline"></div><div class="vignette"></div>
+<div id="flash"></div><div id="flashgold"></div>
+<div class="hud-fixed tl">Bonaparte Studio<br><em id="hclock">--:--:--</em></div>
+<div class="hud-fixed tr">Blog<br><em>v1.0.0</em></div>
+<div class="hud-fixed bl">Charleville-Mézières · FR<br><em id="hdate">--</em></div>
+<div class="hud-fixed br">FPS <em id="hfps">--</em> · <em id="hparts">0</em> pts</div>
+<div class="hcorner tl"></div><div class="hcorner tr"></div><div class="hcorner bl"></div><div class="hcorner br"></div>
+<div class="bottom-rule"></div><div id="toast"></div>
+
+<nav id="navbar">
+  <a class="nav-logo" href="index.html" onclick="BS&&BS.nav()">B · S</a>
+  <ul class="nav-links">
+    <li><a href="index.html" onclick="BS&&BS.nav()">Accueil</a></li>
+    <li><a href="projects.html" onclick="BS&&BS.nav()">Projets</a></li>
+    <li><a href="studio.html" onclick="BS&&BS.nav()">Studio</a></li>
+    <li><a href="blog.html" class="active" onclick="BS&&BS.nav()">Blog</a></li>
+    <li><a href="contact.html" onclick="BS&&BS.nav()">Contact</a></li>
+  </ul>
+  <a href="contact.html" class="nav-cta"><span></span>Collaborer</a>
+</nav>
+
+<!-- ARTICLE MODAL -->
+<div id="article-overlay" onclick="closeArticle(event)">
+  <div id="article-box">
+    <button class="art-close" onclick="closeArticle(null,true)">✕</button>
+    <div id="article-content"></div>
+  </div>
+</div>
+
+<div id="site">
+<div class="page-hero">
+  <div class="page-hero-label">Bonaparte Studio — Actualités</div>
+  <div class="page-hero-title" id="pht">Le Blog</div>
+  <div class="page-hero-sub" id="phs">Devlogs, réflexions, et coulisses du studio.</div>
+</div>
+<div class="section-divider"></div>
+
+<section class="section visible" style="min-height:auto;padding:80px 6vw;">
+  <div class="blog-grid">
+
+    <div class="blog-card" onclick="openArticle('devlog1')">
+      <div class="bcorner"></div>
+      <div class="blog-meta"><span class="blog-date">15 Nov 2025</span><span class="blog-cat">Devlog</span></div>
+      <div class="blog-title">The Old Road — Premier devlog : conception de l'atmosphère</div>
+      <div class="blog-excerpt">Comment construire une atmosphère d'horreur efficace dans Roblox ? Retour sur les premiers choix de design pour The Old Road.</div>
+      <div class="blog-read">Lire l'article →</div>
+      <div class="blog-num">01</div>
+    </div>
+
+    <div class="blog-card" onclick="openArticle('devlog2')">
+      <div class="bcorner"></div>
+      <div class="blog-meta"><span class="blog-date">02 Oct 2025</span><span class="blog-cat">Technique</span></div>
+      <div class="blog-title">Backdoor dans un freemodel Roblox — Comment j'ai détecté et neutralisé la menace</div>
+      <div class="blog-excerpt">En développant TNITL, j'ai découvert un script malveillant caché dans un freemodel. Voici comment le détecter et s'en protéger.</div>
+      <div class="blog-read">Lire l'article →</div>
+      <div class="blog-num">02</div>
+    </div>
+
+    <div class="blog-card" onclick="openArticle('devlog3')">
+      <div class="bcorner"></div>
+      <div class="blog-meta"><span class="blog-date">18 Sep 2025</span><span class="blog-cat">IA & Dev</span></div>
+      <div class="blog-title">Intégrer Groq AI dans un bot Discord — Retour d'expérience</div>
+      <div class="blog-excerpt">Le développement de Bonaparte Bot m'a amené à explorer les LLM open-source via Groq. Voici ce que j'ai appris.</div>
+      <div class="blog-read">Lire l'article →</div>
+      <div class="blog-num">03</div>
+    </div>
+
+    <div class="blog-card" onclick="openArticle('devlog4')">
+      <div class="bcorner"></div>
+      <div class="blog-meta"><span class="blog-date">05 Août 2025</span><span class="blog-cat">Studio</span></div>
+      <div class="blog-title">Pourquoi Bonaparte Studio — L'histoire derrière le nom</div>
+      <div class="blog-excerpt">Napoléon Bonaparte comme inspiration pour un studio de dev indépendant ? Voici la logique derrière cette identité forte.</div>
+      <div class="blog-read">Lire l'article →</div>
+      <div class="blog-num">04</div>
+    </div>
+
+    <div class="blog-card" onclick="openArticle('devlog5')">
+      <div class="bcorner"></div>
+      <div class="blog-meta"><span class="blog-date">20 Juil 2025</span><span class="blog-cat">Technique</span></div>
+      <div class="blog-title">WebAudio API — Créer un moteur sonore sans aucun fichier audio</div>
+      <div class="blog-excerpt">Pour le site Bonaparte Studio, j'ai entièrement codé l'audio en WebAudio API. Oscillateurs, bruit, effets — tout synthétisé.</div>
+      <div class="blog-read">Lire l'article →</div>
+      <div class="blog-num">05</div>
+    </div>
+
+    <div class="blog-card" onclick="openArticle('devlog6')">
+      <div class="bcorner"></div>
+      <div class="blog-meta"><span class="blog-date">10 Juin 2025</span><span class="blog-cat">Réflexion</span></div>
+      <div class="blog-title">Développer seul à 15 ans — ce que j'ai appris en 1 an</div>
+      <div class="blog-excerpt">Un an de Bonaparte Studio. Ce qui a marché, ce qui a foiré, et pourquoi je continue. Bilan honnête d'un dev solo.</div>
+      <div class="blog-read">Lire l'article →</div>
+      <div class="blog-num">06</div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Bonaparte Studio</div>
+  <ul class="footer-links">
+    <li><a href="index.html" onclick="BS.nav()">Accueil</a></li>
+    <li><a href="projects.html" onclick="BS.nav()">Projets</a></li>
+    <li><a href="studio.html" onclick="BS.nav()">Studio</a></li>
+    <li><a href="blog.html" onclick="BS.nav()">Blog</a></li>
+    <li><a href="contact.html" onclick="BS.nav()">Contact</a></li>
+  </ul>
+  <div class="footer-motto">"Je ne joue pas. Je construis le jeu."</div>
+  <div class="footer-copy">© 2025 Bonaparte Studio · Tous droits réservés</div>
+</footer>
+</div>
+<button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'});BS.nav();">▲</button>
+
+<script src="js/main.js"></script>
+<script>
+document.getElementById('navbar').classList.add('show');
+setTimeout(()=>{document.getElementById('pht').classList.add('show');document.getElementById('phs').classList.add('show');},300);
+
+const articles = {
+  devlog1:{meta:'15 Novembre 2025 · Devlog · The Old Road',title:'The Old Road — Premier devlog : conception de l\'atmosphère',body:`<p>Quand j'ai commencé à penser à <strong>The Old Road</strong>, la première question était simple : comment faire peur dans Roblox ?</p><h3>Le problème de l'horreur sur Roblox</h3><p>Roblox est une plateforme colorée, pensée pour les enfants. Créer une vraie atmosphère d'horreur demande de travailler contre la plateforme autant qu'avec elle. L'éclairage par défaut est trop lumineux, les sons trop cartoon, et les assets gratuits souvent inutilisables.</p><h3>La solution : tout contrôler</h3><p>J'ai décidé de tout maîtriser via le code. <strong>Lighting API</strong> pour l'ambiance visuelle, <strong>SoundService</strong> pour les sons d'ambiance, et <strong>TweenService</strong> pour chaque transition. Zéro plugin, zéro compromis.</p><h3>L'atmosphère sonore</h3><p>Le son est 70% de l'horreur. J'ai utilisé des sons libres de droits combinés à des effets de distance et de reverb pour créer une ambiance oppressante. La route semble vivante — mais on ne sait pas ce qui s'y cache.</p><p>La suite dans le prochain devlog. L'empire avance.</p>`},
+  devlog2:{meta:'02 Octobre 2025 · Technique · Sécurité Roblox',title:'Backdoor dans un freemodel — Comment j\'ai détecté et neutralisé la menace',body:`<p>En développant The Night in the Laboratory, j'ai intégré un freemodel de arme pour prototyper rapidement. Erreur.</p><h3>Qu'est-ce qu'un backdoor Roblox ?</h3><p>Un <strong>backdoor</strong> est un script malveillant caché dans un modèle gratuit Roblox. Il permet à l'auteur original de prendre le contrôle de votre jeu à distance : spawner des objets, ban des joueurs, crasher le serveur.</p><h3>Comment j'ai détecté le script</h3><p>En analysant tous les scripts du modèle avec <code>game:GetDescendants()</code>, j'ai trouvé un <code>LocalScript</code> caché dans une pièce du modèle, avec un appel HTTP vers un serveur externe. Signal d'alarme immédiat.</p><h3>La règle d'or</h3><p><strong>Ne jamais faire confiance aux freemodels.</strong> Inspecter chaque script, chaque pièce. Utiliser un plugin de détection de backdoors. Si vous ne comprenez pas un script, supprimez-le.</p><p>Leçon retenue. Le projet continue sur des bases saines.</p>`},
+  devlog3:{meta:'18 Septembre 2025 · IA & Dev · Bonaparte Bot',title:'Intégrer Groq AI dans un bot Discord',body:`<p>Pour <strong>Bonaparte Bot</strong>, je voulais un bot intelligent, pas juste un bot de commandes basiques. J'ai choisi <strong>Groq AI</strong> pour sa vitesse d'inférence et sa compatibilité avec les modèles open-source.</p><h3>Pourquoi Groq et pas OpenAI ?</h3><p>Groq offre une vitesse de traitement drastiquement supérieure via leurs puces LPU. Pour un bot Discord où la réactivité est primordiale, c'est un avantage décisif. Et l'API est compatible avec le format OpenAI.</p><h3>L'architecture Python</h3><p>Le bot tourne sur <code>discord.py</code> avec des commandes slash. Chaque message envoyé au bot est transmis à l'API Groq avec un contexte système Bonaparte. La réponse revient en moins d'une seconde.</p><h3>Les défis</h3><p>Le principal défi : garder un contexte cohérent sur plusieurs messages. J'ai implémenté un système de mémoire par serveur qui stocke les derniers échanges et les injecte dans chaque requête.</p>`},
+  devlog4:{meta:'05 Août 2025 · Studio · Identité',title:'Pourquoi Bonaparte Studio',body:`<p>Napoléon Bonaparte. L'homme qui a recodé l'Europe entière. Qui a construit un empire from scratch. Qui avançait plus vite que ses ennemis ne pouvaient réagir.</p><h3>L'inspiration</h3><p>En créant ce studio, je cherchais une identité forte, mémorable, et qui reflète une ambition réelle. Bonaparte, c'est l'archétype du bâtisseur ambitieux qui refuse les limites qu'on lui impose.</p><h3>La devise</h3><p><em>"Je ne joue pas. Je construis le jeu."</em> — Cette phrase résume tout. Dans un univers où tout le monde joue aux jeux des autres, Bonaparte Studio choisit de construire les siens.</p><h3>L'esthétique</h3><p>Or sur noir. Impérial. Intemporel. C'est volontairement à contre-courant des studios indie modernes avec leurs couleurs pastel et leurs logos minimalistes. Bonaparte Studio assume une identité forte et polarisante.</p>`},
+  devlog5:{meta:'20 Juillet 2025 · Technique · WebAudio API',title:'WebAudio API — Moteur sonore sans fichiers audio',body:`<p>Pour le site Bonaparte Studio, une contrainte s'imposait : aucun fichier audio externe. Pas de serveur pour héberger des .mp3, pas de dépendances. Tout devait être synthétisé en JavaScript pur.</p><h3>Les bases de WebAudio</h3><p>L'<strong>AudioContext</strong> est le chef d'orchestre. On crée des <code>OscillatorNode</code> pour générer des tonalités, des <code>GainNode</code> pour le volume, et on les connecte au <code>destination</code> (les haut-parleurs).</p><h3>Créer des sons complexes</h3><p>En combinant plusieurs oscillateurs avec des délais et des enveloppes d'amplitude, on peut créer des sons riches. La montée orchestrale de l'intro utilise 10 oscillateurs déclenchés en cascade sur 4 secondes.</p><h3>Le bruit blanc</h3><p>Pour les sons de percussion et d'impact, j'utilise du <strong>bruit blanc filtré</strong> via un <code>BiquadFilterNode</code> en mode bandpass. Le résultat ressemble à un vrai coup de caisse claire synthétique.</p>`},
+  devlog6:{meta:'10 Juin 2025 · Réflexion · Bilan',title:'Développer seul à 15 ans — bilan d\'un an',body:`<p>Un an. Quatre projets. Des milliers de lignes de code. Voici ce que j'ai appris.</p><h3>Ce qui a marché</h3><p>La <strong>constance</strong>. Coder un peu chaque jour vaut mieux qu'un sprint de 12 heures une fois par mois. La documentation. Lire les docs officielles plutôt que des tutoriels YouTube de 3ème main. Et demander de l'aide sans honte.</p><h3>Ce qui a foiré</h3><p>Trop de projets en parallèle sans en finir aucun. La perfection comme ennemi du bien. Des semaines à polir des détails au lieu de finir les fonctionnalités de base.</p><h3>La leçon principale</h3><p><strong>Finir</strong> est plus important que <strong>perfectionner</strong>. Un projet à 80% livré vaut infiniment plus qu'un projet à 100% dans ta tête. L'empire se construit brique par brique.</p><p>Année 2 commence maintenant. L'empire continue.</p>`},
+};
+
+function openArticle(id){
+  const a=articles[id]; if(!a) return;
+  BS.rise();
+  document.getElementById('article-content').innerHTML=`
+    <div class="art-meta">${a.meta}</div>
+    <div class="art-title">${a.title}</div>
+    <div class="art-divider"></div>
+    <div class="art-body">${a.body}</div>
+    <div class="art-divider"></div>
+    <div style="text-align:center;margin-top:20px;">
+      <a href="contact.html" class="btn" onclick="BS.nav()">Laisser un commentaire →</a>
+    </div>
+  `;
+  document.getElementById('article-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeArticle(e,force=false){
+  if(force||e.target===document.getElementById('article-overlay')){
+    BS.nav();
+    document.getElementById('article-overlay').classList.remove('open');
+    document.body.style.overflow='';
+  }
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeArticle(null,true);});
+</script>
+</body>
+</html>

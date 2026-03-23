@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projets — Bonaparte Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:40px;}
+.filter-btn{background:transparent;border:1px solid rgba(212,175,55,.2);color:rgba(212,175,55,.4);
+  font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;padding:9px 20px;cursor:none;
+  text-transform:uppercase;transition:all .3s;}
+.filter-btn:hover,.filter-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.06);}
+
+.proj-full-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:26px;}
+.proj-card-full{border:1px solid rgba(212,175,55,.18);padding:32px 28px;
+  background:rgba(212,175,55,.025);position:relative;overflow:hidden;
+  transition:border-color .4s,background .4s,transform .4s;cursor:none;}
+.proj-card-full::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(212,175,55,.04),transparent);transition:left .6s;}
+.proj-card-full:hover::before{left:100%;}
+.proj-card-full:hover{border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.055);transform:translateY(-4px);}
+.pcorner{position:absolute;top:-1px;left:-1px;width:10px;height:10px;
+  border:1px solid var(--gold);border-right:none;border-bottom:none;opacity:0;transition:opacity .4s;}
+.proj-card-full:hover .pcorner{opacity:1;}
+.proj-tag{font-size:8px;letter-spacing:3px;color:rgba(212,175,55,.32);text-transform:uppercase;margin-bottom:12px;}
+.proj-tag span{border:1px solid rgba(212,175,55,.2);padding:3px 8px;}
+.proj-name{font-size:clamp(16px,2vw,22px);font-weight:700;color:var(--gold);letter-spacing:3px;margin-bottom:9px;
+  text-shadow:0 0 18px rgba(212,175,55,.3);}
+.proj-desc{font-family:'EB Garamond',serif;font-style:italic;font-size:15px;
+  color:rgba(212,175,55,.48);line-height:1.8;margin-bottom:18px;}
+.proj-features{margin-bottom:18px;}
+.proj-features h4{font-size:9px;letter-spacing:3px;color:rgba(212,175,55,.3);text-transform:uppercase;margin-bottom:10px;}
+.proj-features ul{list-style:none;display:flex;flex-direction:column;gap:5px;}
+.proj-features li{font-family:'EB Garamond',serif;font-size:14px;color:rgba(212,175,55,.45);padding-left:14px;position:relative;}
+.proj-features li::before{content:'›';position:absolute;left:0;color:var(--gold);}
+.proj-tech{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px;}
+.proj-tech span{font-size:8px;letter-spacing:2px;color:rgba(212,175,55,.32);border:1px solid rgba(212,175,55,.15);padding:3px 7px;text-transform:uppercase;}
+.proj-status-row{display:flex;align-items:center;justify-content:space-between;}
+.proj-status{display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:2px;color:rgba(212,175,55,.28);}
+.sdot{width:5px;height:5px;border-radius:50%;}
+.sdot.active{background:var(--gold);box-shadow:0 0 6px rgba(212,175,55,.8);animation:activedot 1.5s ease-in-out infinite;}
+.sdot.wip{background:#c07a00;box-shadow:0 0 6px rgba(192,122,0,.7);}
+.sdot.done{background:#2a7a00;box-shadow:0 0 6px rgba(42,122,0,.7);}
+.proj-num{position:absolute;bottom:18px;right:22px;font-size:36px;font-weight:700;color:rgba(212,175,55,.04);line-height:1;}
+
+/* MODAL PROJET */
+#modal-overlay{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.85);
+  display:none;align-items:center;justify-content:center;padding:24px;}
+#modal-overlay.open{display:flex;}
+#modal{background:#0a0800;border:1px solid rgba(212,175,55,.3);max-width:680px;width:100%;
+  max-height:85vh;overflow-y:auto;padding:40px;position:relative;}
+#modal::before{content:'';position:absolute;top:-1px;left:-1px;width:14px;height:14px;border:2px solid var(--gold);border-right:none;border-bottom:none;}
+#modal::after{content:'';position:absolute;bottom:-1px;right:-1px;width:14px;height:14px;border:2px solid var(--gold);border-left:none;border-top:none;}
+.modal-close{position:absolute;top:16px;right:20px;background:transparent;border:none;color:rgba(212,175,55,.4);
+  font-size:18px;cursor:none;transition:color .3s;}
+.modal-close:hover{color:var(--gold);}
+.modal-tag{font-size:8px;letter-spacing:4px;color:rgba(212,175,55,.3);text-transform:uppercase;margin-bottom:14px;}
+.modal-title{font-family:'Cinzel Decorative',serif;font-size:clamp(18px,3vw,28px);color:var(--gold);letter-spacing:4px;margin-bottom:8px;text-shadow:0 0 20px rgba(212,175,55,.4);}
+.modal-sub{font-family:'EB Garamond',serif;font-style:italic;font-size:15px;color:rgba(212,175,55,.5);margin-bottom:24px;line-height:1.8;}
+.modal-section{margin-bottom:22px;}
+.modal-section h4{font-size:9px;letter-spacing:4px;color:rgba(212,175,55,.3);text-transform:uppercase;margin-bottom:10px;}
+.modal-section p{font-family:'EB Garamond',serif;font-size:15px;color:rgba(212,175,55,.55);line-height:1.9;}
+.modal-section ul{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.modal-section li{font-family:'EB Garamond',serif;font-size:14px;color:rgba(212,175,55,.5);padding-left:16px;position:relative;}
+.modal-section li::before{content:'›';position:absolute;left:0;color:var(--gold);}
+.modal-tech{display:flex;flex-wrap:wrap;gap:6px;}
+.modal-tech span{font-size:8px;letter-spacing:2px;color:rgba(212,175,55,.4);border:1px solid rgba(212,175,55,.2);padding:4px 10px;text-transform:uppercase;}
+.modal-divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.2),transparent);margin:20px 0;}
+</style>
+</head>
+<body>
+
+<div id="cur"></div><div id="cur-dot"></div>
+<canvas id="space-canvas"></canvas>
+<div id="grain"></div><div id="scanline"></div><div class="vignette"></div>
+<div id="flash"></div><div id="flashgold"></div>
+<div class="hud-fixed tl">Bonaparte Studio<br><em id="hclock">--:--:--</em></div>
+<div class="hud-fixed tr">Projets<br><em>v1.0.0</em></div>
+<div class="hud-fixed bl">Charleville-Mézières · FR<br><em id="hdate">--</em></div>
+<div class="hud-fixed br">FPS <em id="hfps">--</em> · <em id="hparts">0</em> pts</div>
+<div class="hcorner tl"></div><div class="hcorner tr"></div><div class="hcorner bl"></div><div class="hcorner br"></div>
+<div class="bottom-rule"></div>
+<div id="toast"></div>
+
+<nav id="navbar">
+  <a class="nav-logo" href="index.html" onclick="BS&&BS.nav()">B · S</a>
+  <ul class="nav-links">
+    <li><a href="index.html" onclick="BS&&BS.nav()">Accueil</a></li>
+    <li><a href="projects.html" class="active" onclick="BS&&BS.nav()">Projets</a></li>
+    <li><a href="studio.html" onclick="BS&&BS.nav()">Studio</a></li>
+    <li><a href="blog.html" onclick="BS&&BS.nav()">Blog</a></li>
+    <li><a href="contact.html" onclick="BS&&BS.nav()">Contact</a></li>
+  </ul>
+  <a href="contact.html" class="nav-cta"><span></span>Collaborer</a>
+</nav>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal">
+    <button class="modal-close" onclick="closeModal(null,true)">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div id="site">
+
+<div class="page-hero">
+  <div class="page-hero-label">Bonaparte Studio — Créations</div>
+  <div class="page-hero-title" id="pht">Nos Projets</div>
+  <div class="page-hero-sub" id="phs">Chaque projet est une œuvre. Chaque ligne de code, une décision.</div>
+</div>
+
+<div class="section-divider"></div>
+
+<section class="section visible" style="min-height:auto;padding:80px 6vw;">
+
+  <!-- Filtres -->
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all" onclick="filterProjects('all',this)">Tous</button>
+    <button class="filter-btn" data-filter="roblox" onclick="filterProjects('roblox',this)">Roblox</button>
+    <button class="filter-btn" data-filter="bot" onclick="filterProjects('bot',this)">Bots</button>
+    <button class="filter-btn" data-filter="web" onclick="filterProjects('web',this)">Web</button>
+    <button class="filter-btn" data-filter="active" onclick="filterProjects('active',this)">En cours</button>
+  </div>
+
+  <div class="proj-full-grid" id="projGrid">
+
+    <div class="proj-card-full" data-cat="roblox active" id="old-road" onclick="openModal('old-road')">
+      <div class="pcorner"></div>
+      <div class="proj-tag"><span>Horreur · Roblox</span></div>
+      <div class="proj-name">The Old Road</div>
+      <div class="proj-desc">Un jeu d'horreur atmosphérique sur Roblox. Route abandonnée, nuit profonde, tension maximale. Un voyage sans retour.</div>
+      <div class="proj-features">
+        <h4>Fonctionnalités clés</h4>
+        <ul>
+          <li>Écran de chargement cinématique complet</li>
+          <li>Système de menu principal interactif</li>
+          <li>Éclairage dynamique et post-processing</li>
+          <li>Atmosphère sonore immersive</li>
+        </ul>
+      </div>
+      <div class="proj-tech"><span>Lua</span><span>Roblox Studio</span><span>TweenService</span><span>LocalScript</span></div>
+      <div class="proj-status-row">
+        <div class="proj-status"><div class="sdot active"></div>En développement actif</div>
+      </div>
+      <div class="proj-num">01</div>
+    </div>
+
+    <div class="proj-card-full" data-cat="roblox active" id="laboratory" onclick="openModal('laboratory')">
+      <div class="pcorner"></div>
+      <div class="proj-tag"><span>Horreur · SCP · Roblox</span></div>
+      <div class="proj-name">The Night in the Laboratory</div>
+      <div class="proj-desc">Bunker arctique sous contrôle SCP. Couloirs glaciaux, créatures inconnues, systèmes de survie. L'obscurité a des règles.</div>
+      <div class="proj-features">
+        <h4>Fonctionnalités clés</h4>
+        <ul>
+          <li>Système d'armes ACS Framework complet</li>
+          <li>Couloirs SCP avec éclairage réaliste</li>
+          <li>Inventaire HUD personnalisé</li>
+          <li>Intro cinématique HTML/CSS</li>
+        </ul>
+      </div>
+      <div class="proj-tech"><span>Lua</span><span>ACS Framework</span><span>R6 Rig</span><span>Post-Processing</span></div>
+      <div class="proj-status-row">
+        <div class="proj-status"><div class="sdot active"></div>En développement actif</div>
+      </div>
+      <div class="proj-num">02</div>
+    </div>
+
+    <div class="proj-card-full" data-cat="bot active" id="bot" onclick="openModal('bot')">
+      <div class="pcorner"></div>
+      <div class="proj-tag"><span>Bot · Discord · IA</span></div>
+      <div class="proj-name">Bonaparte Bot</div>
+      <div class="proj-desc">Bot Discord intelligent propulsé par l'IA Groq. Automatisation, modération, génération de contenu. L'empire dans votre serveur.</div>
+      <div class="proj-features">
+        <h4>Fonctionnalités clés</h4>
+        <ul>
+          <li>Intégration Groq AI (LLM)</li>
+          <li>Commandes slash personnalisées</li>
+          <li>Modération automatisée</li>
+          <li>Génération de contenu IA</li>
+        </ul>
+      </div>
+      <div class="proj-tech"><span>Python</span><span>discord.py</span><span>Groq AI</span><span>API REST</span></div>
+      <div class="proj-status-row">
+        <div class="proj-status"><div class="sdot wip"></div>En cours</div>
+      </div>
+      <div class="proj-num">03</div>
+    </div>
+
+    <div class="proj-card-full" data-cat="web done" id="site-web" onclick="openModal('site-web')">
+      <div class="pcorner"></div>
+      <div class="proj-tag"><span>Site Web · Studio</span></div>
+      <div class="proj-name">Bonaparte Studio Web</div>
+      <div class="proj-desc">Le site officiel du studio. Esthétique napoléonienne, animations cinématiques, expérience immersive complète.</div>
+      <div class="proj-features">
+        <h4>Fonctionnalités clés</h4>
+        <ul>
+          <li>Écran d'avertissement + loading screen</li>
+          <li>Fond spatial 3D interactif (WebGL Canvas)</li>
+          <li>Audio engine WebAudio pur</li>
+          <li>Curseur custom + particules au clic</li>
+        </ul>
+      </div>
+      <div class="proj-tech"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>WebAudio API</span><span>Canvas 2D</span></div>
+      <div class="proj-status-row">
+        <div class="proj-status"><div class="sdot done"></div>En ligne</div>
+      </div>
+      <div class="proj-num">04</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section class="section" style="min-height:auto;padding:80px 6vw;text-align:center;">
+  <div class="section-label" style="text-align:center;">— Prochainement</div>
+  <div class="section-title" style="text-align:center;">En préparation</div>
+  <div class="section-line" style="margin:10px auto 40px;"></div>
+  <p style="font-family:'EB Garamond',serif;font-style:italic;font-size:clamp(14px,1.6vw,18px);color:rgba(212,175,55,.4);max-width:560px;margin:0 auto 36px;line-height:1.9;">De nouveaux projets arrivent. L'empire Bonaparte Studio continue de s'étendre.</p>
+  <a href="contact.html" class="btn-solid" onclick="BS.nav()"><span></span>Proposer une collaboration</a>
+</section>
+
+<footer>
+  <div class="footer-logo">Bonaparte Studio</div>
+  <ul class="footer-links">
+    <li><a href="index.html" onclick="BS.nav()">Accueil</a></li>
+    <li><a href="projects.html" onclick="BS.nav()">Projets</a></li>
+    <li><a href="studio.html" onclick="BS.nav()">Studio</a></li>
+    <li><a href="blog.html" onclick="BS.nav()">Blog</a></li>
+    <li><a href="contact.html" onclick="BS.nav()">Contact</a></li>
+  </ul>
+  <div class="footer-motto">"Je ne joue pas. Je construis le jeu."</div>
+  <div class="footer-copy">© 2025 Bonaparte Studio · Tous droits réservés</div>
+</footer>
+</div>
+
+<button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'});BS.nav();">▲</button>
+
+<script src="js/main.js"></script>
+<script>
+document.getElementById('navbar').classList.add('show');
+setTimeout(()=>{document.getElementById('pht').classList.add('show');document.getElementById('phs').classList.add('show');},300);
+initScrollObserver();
+
+// Données des modals
+const modalData = {
+  'old-road':{tag:'Horreur · Roblox · En développement',title:'The Old Road',sub:'Un jeu d\'horreur atmosphérique sur Roblox. Route abandonnée, nuit profonde, tension maximale.',desc:'The Old Road plonge le joueur dans une route abandonnée au cœur de la nuit. L\'ambiance sonore, l\'éclairage dynamique et les mécaniques de tension créent une expérience d\'horreur unique sur la plateforme Roblox.',features:['Écran de chargement cinématique complet avec animations Tween','Système de menu principal interactif','Éclairage dynamique et post-processing atmosphérique','Système audio immersif avec sons d\'ambiance','Mécaniques de tension et de survie'],tech:['Lua','Roblox Studio','TweenService','LocalScript','SoundService','Lighting API'],status:'En développement actif'},
+  'laboratory':{tag:'Horreur · SCP · Roblox · En développement',title:'The Night in the Laboratory',sub:'Bunker arctique sous contrôle SCP. L\'obscurité a des règles.',desc:'Un jeu d\'horreur de survie dans un bunker arctique inspiré de l\'univers SCP. Le joueur doit naviguer dans des couloirs glaciaux, éviter des entités inconnues et résoudre des énigmes pour s\'échapper.',features:['Système d\'armes complet via ACS Framework','Couloirs SCP avec éclairage réaliste et ombres dynamiques','Inventaire HUD personnalisé avec animations','Intro cinématique HTML/CSS au lancement','Système de santé et de survie avancé'],tech:['Lua','ACS Framework','R6 Rig','Post-Processing','DataStoreService','ProximityPrompt'],status:'En développement actif'},
+  'bot':{tag:'Bot Discord · Intelligence Artificielle',title:'Bonaparte Bot',sub:'L\'empire numérique dans votre serveur Discord.',desc:'Un bot Discord propulsé par l\'IA Groq permettant une interaction intelligente, la modération automatique et la génération de contenu. Développé en Python avec discord.py.',features:['Intégration complète Groq AI (LLaMA)','Commandes slash personnalisées','Système de modération automatique','Génération de contenu IA à la demande','Logs et statistiques serveur'],tech:['Python 3.11','discord.py','Groq AI API','asyncio','JSON Config'],status:'En cours de développement'},
+  'site-web':{tag:'Site Web · Expérience Immersive',title:'Bonaparte Studio Web',sub:'L\'identité numérique du studio.',desc:'Le site officiel de Bonaparte Studio. Une expérience immersive complète avec écran d\'avertissement, loading screen animé, fond spatial 3D interactif et audio engine entièrement codé en WebAudio API.',features:['Écran d\'avertissement officiel animé','Loading screen avec 6 indicateurs système','Fond spatial 3D — 380 étoiles réactives à la souris','Audio engine WebAudio pur (zéro fichier externe)','Curseur custom + particules dorées au clic','HUD 4 coins avec horloge en temps réel'],tech:['HTML5','CSS3','Vanilla JS','WebAudio API','Canvas 2D','Google Fonts'],status:'En ligne — v1.0.0'},
+};
+
+function openModal(id){
+  const d=modalData[id]; if(!d) return;
+  BS.rise();
+  const c=document.getElementById('modal-content');
+  c.innerHTML=`
+    <div class="modal-tag">${d.tag}</div>
+    <div class="modal-title">${d.title}</div>
+    <div class="modal-sub">${d.sub}</div>
+    <div class="modal-divider"></div>
+    <div class="modal-section"><h4>Description</h4><p>${d.desc}</p></div>
+    <div class="modal-section"><h4>Fonctionnalités</h4><ul>${d.features.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+    <div class="modal-section"><h4>Technologies</h4><div class="modal-tech">${d.tech.map(t=>`<span>${t}</span>`).join('')}</div></div>
+    <div class="modal-divider"></div>
+    <div class="modal-section"><h4>Statut</h4><p>${d.status}</p></div>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(e,force=false){
+  if(force||e.target===document.getElementById('modal-overlay')){
+    BS.nav();
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow='';
+  }
+}
+
+function filterProjects(cat,btn){
+  BS.swipe();
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.proj-card-full').forEach(c=>{
+    const cats=c.dataset.cat||'';
+    if(cat==='all'||cats.includes(cat)){c.style.display='';c.style.animation='fadeup .5s ease';}
+    else c.style.display='none';
+  });
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal(null,true);});
+</script>
+</body>
+</html>
